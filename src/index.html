@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Encounter Builder</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="win">
+  <div class="bar">
+    <h1>Encounter Builder</h1>
+    <div class="seg" id="rules" role="group" aria-label="Zasady">
+      <button data-r="2014">DMG 2014</button><button data-r="2024">DMG 2024</button>
+    </div>
+    <button class="resetbtn" id="reset" title="Czyści starcie: jeden druid na 3. poziomie, bez potworów, symulacja na Typowa/Świeża, losowanie na Dowolny motyw/Moderate.">Wyczyść</button>
+  </div>
+
+  <div class="cols">
+    <aside class="lib" aria-label="Biblioteka potworów">
+      <div class="libhead">
+        <h2>Bestiariusz <small id="libcount"></small></h2><div class="edition" id="edinfo"></div>
+        <input id="q" type="search" placeholder="Filtruj po nazwie…" autocomplete="off">
+        <div class="libctl">
+          <select id="ftype" aria-label="Typ"></select>
+          <select id="fsrc" aria-label="Źródło"></select>
+        </div>
+        <div class="libctl">
+          CR od <select id="crmin"></select> do <select id="crmax"></select>
+          <span style="flex:1"></span>
+          <div class="seg" id="sort"><button data-s="cr">wg CR</button><button data-s="az">A–Z</button></div>
+        </div>
+      </div>
+      <div class="liblist" id="lib"></div>
+      <div class="libfoot"><button class="add" id="openCreator">Stwórz potwora</button><button class="add" id="openCustom">Import i twoje potwory</button></div>
+    </aside>
+
+    <div class="calc">
+      <div class="screen" aria-live="polite">
+        <div class="verdict">
+          <div class="lvl" id="lvl">—</div>
+          <div class="xp"><b id="xp">0</b><span id="xplabel">XP</span></div>
+        </div>
+        <div class="hint" id="hint"></div>
+        <div class="meterwrap">
+          <div class="meter" id="meter"></div>
+          <div class="marker" id="marker"></div>
+        </div>
+        <div class="ticks" id="ticks"></div>
+      </div>
+
+      <div class="sim" id="sim" aria-live="polite">
+        <h2>Symulacja walki <small id="simcount"></small></h2>
+        <div class="simset">
+          <div class="seg" id="opt" role="group" aria-label="Poziom optymalizacji drużyny">
+            <button data-v="casual" title="Obrażenia −15%, KP −1">Luźna</button><button data-v="typical" title="Wartości bazowe">Typowa</button><button data-v="optimized" title="Obrażenia +20%, KP +1, trafienie +1">Zoptymalizowana</button>
+          </div>
+          <div class="seg" id="res" role="group" aria-label="Stan zasobów drużyny">
+            <button data-v="fresh" title="Pełne HP i zasoby">Świeża</button><button data-v="used" title="75% HP, połowa zasobów">Po walkach</button><button data-v="low" title="50% HP, ok. 15% zasobów">Na oparach</button>
+          </div>
+        </div>
+        <div id="simout"></div>
+      </div>
+
+      <section>
+        <h2>Drużyna <small id="partysum"></small></h2>
+        <div class="list" id="party"></div>
+        <button class="add" id="addgroup">Dodaj postać</button>
+      </section>
+
+      <section>
+        <h2>Losuj starcie <small id="poolinfo"></small></h2>
+        <div class="rand">
+          <div class="seg" id="target">
+            <button data-d="1">Low</button><button data-d="2">Moderate</button><button data-d="3">High</button><button data-d="4">Deadly</button>
+          </div>
+          <select id="theme" aria-label="Motyw"></select>
+          <select id="types" aria-label="Ile rodzajów potworów">
+            <option value="1">1 rodzaj</option><option value="2">do 2 rodzajów</option><option value="3" selected>do 3 rodzajów</option>
+          </select>
+          <button class="primary" id="roll">🎲 Losuj</button>
+        </div>
+        <div class="randnote" id="randnote"></div>
+      </section>
+
+      <section id="drop">
+        <h2>Starcie <small id="monsum"></small></h2>
+        <div class="adj">
+          <button class="adjbtn" id="easier" title="Przesuń starcie o jeden stopień w dół">− Łatwiej</button>
+          <button class="adjbtn" id="harder" title="Przesuń starcie o jeden stopień w górę">Trudniej +</button>
+        </div>
+        <div class="adjnote" id="adjnote"></div>
+        <div class="list" id="mons"></div>
+      </section>
+
+      <div class="foot" id="foot"></div>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <div class="dlg">
+    <h3><span>Własne potwory <span class="edition" id="dlged"></span></span> <button class="icon" id="closeDlg" aria-label="Zamknij">×</button></h3>
+    <div class="tabs" role="tablist">
+      <button data-p="one" aria-selected="true">Szybko</button><button data-p="bulk" aria-selected="false">Import listy</button><button data-p="mine" aria-selected="false">Twoje (<span id="minecount">0</span>)</button>
+    </div>
+    <div class="pane on" data-p="one">
+      <div class="msg">Tylko nazwa i CR — symulacja użyje wytycznych DMG. Pełny statblock zrobisz w <button class="textbtn" id="toCreator">kreatorze</button>.</div>
+      <div class="form">
+        <label class="wide">Nazwa<input id="cName" placeholder="np. Hobgoblin Captain" autocomplete="off"></label>
+        <label>CR<select id="cCr"></select></label>
+        <label>Typ<select id="cType"></select></label>
+        <label class="wide">Źródło<input id="cSrc" list="srcList" placeholder="np. MotM, Volo, homebrew" autocomplete="off"></label>
+        <label class="wide">Statblock albo notatki (opcjonalnie)<textarea id="cNotes" style="min-height:90px" placeholder="AC 17, HP 39, ataki, zdolności… cokolwiek chcesz mieć pod ręką"></textarea></label>
+      </div>
+      <datalist id="srcList"></datalist>
+      <div class="row"><button class="primary" id="cAdd">Dodaj do bestiariusza</button><span class="msg" id="cMsg"></span></div>
+    </div>
+    <div class="pane" data-p="bulk">
+      <div class="msg">Jeden potwór na linię: <b>nazwa; CR; typ; źródło</b>. Typ i źródło są opcjonalne, typ możesz wpisać po polsku albo angielsku. Przyjmuję też JSON z eksportu.</div>
+      <textarea id="bulk" spellcheck="false" placeholder="Hobgoblin Captain; 3; humanoid; MotM
+Kobold Scale Sorcerer; 1; humanoid; MotM
+Gauth; 6; aberration; MotM"></textarea>
+      <div class="row"><button class="primary" id="bImport">Importuj</button><button class="ghostbtn" id="bExport">Eksportuj moje do schowka</button><span class="msg" id="bMsg"></span></div>
+    </div>
+    <div class="pane" data-p="mine">
+      <div class="mine" id="mine"></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="cre" aria-label="Kreator statblocka">
+  <div class="crehead"><h3 id="cretitle">Kreator statblocka</h3><span class="msg" id="cremsg"></span>
+    <button class="ghostbtn" id="creclose">Anuluj</button><button class="primary" id="cresave">Zapisz potwora</button></div>
+  <div class="crebody"><div id="creform"></div><div id="crepreview" class="sb"></div></div>
+</dialog>
+<dialog id="sbd"><div class="sb" id="sb"></div></dialog>
+
+<!-- build:scripts -->
+<script src="data/srd-data.js"></script>
+<script src="js/00-config.js"></script>
+<script src="js/01-state.js"></script>
+<script src="js/02-rules.js"></script>
+<script src="js/03-library.js"></script>
+<script src="js/04-render.js"></script>
+<script src="js/05-random.js"></script>
+<script src="js/06-events.js"></script>
+<script src="js/07-custom-monsters.js"></script>
+<script src="js/08-simulation.js"></script>
+<script src="js/09-adjust.js"></script>
+<script src="js/10-simulation-ui.js"></script>
+<script src="js/11-statblocks.js"></script>
+<script src="js/12-creator-pickers.js"></script>
+<script src="js/13-creator.js"></script>
+<script src="js/14-main.js"></script>
+<!-- /build:scripts -->
+</body>
+</html>

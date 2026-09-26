@@ -1,0 +1,7 @@
+@echo off
+rem Creates "Encounter Builder" shortcuts (with the d20 icon) on the Desktop and in the Start menu.
+rem Keep this folder where it is - the shortcuts point to the files inside it.
+echo Tworze skroty Encounter Builder...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$d='%~dp0'; $h=$d+'encounter-builder.html'; if(-not(Test-Path -LiteralPath $h)){Write-Host 'Nie znaleziono pliku encounter-builder.html obok instalatora.'; exit 1}; $b=@((${env:ProgramFiles(x86)}+'\Microsoft\Edge\Application\msedge.exe'),($env:ProgramFiles+'\Microsoft\Edge\Application\msedge.exe'),($env:ProgramFiles+'\Google\Chrome\Application\chrome.exe'),($env:LOCALAPPDATA+'\Google\Chrome\Application\chrome.exe')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1; if(-not $b){Write-Host 'Nie znaleziono przegladarki Edge ani Chrome.'; exit 1}; $u='file:///'+$h.Replace('\','/'); $q=[char]34; $ws=New-Object -ComObject WScript.Shell; foreach($p in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'))){ $s=$ws.CreateShortcut((Join-Path $p 'Encounter Builder.lnk')); $s.TargetPath=$b; $s.Arguments='--app='+$q+$u+$q+' --window-size=1280,900'; $s.IconLocation=$d+'icon.ico,0'; $s.WorkingDirectory=$d; $s.Description='Encounter Builder - kalkulator starc D&D'; $s.Save() }; Write-Host 'Gotowe! Skrot Encounter Builder jest na pulpicie i w menu Start.'"
+echo.
+pause
