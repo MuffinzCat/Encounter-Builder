@@ -4,7 +4,7 @@ A combat encounter planner for Dungeons & Dragons 5e. It rates how dangerous a f
 
 It supports both rule sets side by side: the 2014 *Dungeon Master's Guide* (XP thresholds with group multipliers) and the 2024 revision (XP budgets), each with its own SRD bestiary.
 
-**[Open the live app](https://YOUR-USERNAME.github.io/encounter-builder/)** — no install, runs entirely in the browser.
+**[Open the live app](https://Snopeczek.github.io/encounter-builder/)** — no install, runs entirely in the browser.
 
 > The interface is currently in Polish. Monster names and statblocks are in English, as in the SRD.
 
