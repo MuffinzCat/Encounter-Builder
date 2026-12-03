@@ -1,6 +1,6 @@
 // Kreator statblocków: formularz, podgląd na żywo, sugerowane CR, multiatak, zapis.
 const SIZES=["Tiny","Small","Medium","Large","Huge","Gargantuan"];
-const RECH={0:"bez ograniczeń",5:"ładowanie 5–6",6:"ładowanie 6",7:"raz na walkę"};
+const RECH={0:t("creator.rechargeNone"),5:t("creator.recharge56"),6:t("creator.recharge6"),7:t("creator.once")};
 const cre=$("cre");
 let CF=null,creEditKey=null;
 const blankForm=()=>({name:"",src:"Homebrew",size:"Medium",type:"monstrosity",align:"unaligned",cr:"1",
@@ -111,32 +111,32 @@ const inp=(k,v,attrs="")=>`<input data-k="${k}" value="${esc(String(v??""))}" ${
 const sel=(k,opts,v)=>`<select data-k="${k}">${opts.map(([val,lab])=>`<option value="${val}" ${String(val)===String(v)?"selected":""}>${lab}</option>`).join("")}</select>`;
 function listEditor(key,items,title,hint){
   return `<details class="grp" ${items.length?"open":""}><summary>${title} <small>${items.length||""}</small></summary>
-    ${items.map((x,i)=>`<div class="entry"><div class="erow">${inp(`${key}.${i}.n`,x.n,'placeholder="Nazwa"')}<button class="del" data-rmrow="${key}.${i}" aria-label="Usuń">×</button></div>
+    ${items.map((x,i)=>`<div class="entry"><div class="erow">${inp(`${key}.${i}.n`,x.n,`placeholder="${t("creator.name")}"`)}<button class="del" data-rmrow="${key}.${i}" aria-label="${t("creator.nameRemove")}">×</button></div>
       <textarea data-k="${key}.${i}.d" placeholder="${hint}">${esc(x.d||"")}</textarea></div>`).join("")}
     <button class="add" data-addrow="${key}">Dodaj</button></details>`;
 }
 function actionEditor(){
-  return `<details class="grp" open><summary>Akcje <small>${CF.actions.length||""}</small></summary>
-    <div class="mapanel"><div class="chiphint">Multiatak — tworzy się sam z pola „W turze” przy atakach i z zaznaczeń „może zastąpić jeden atak”:</div>
+  return `<details class="grp" open><summary>${t("creator.actions")} <small>${CF.actions.length||""}</small></summary>
+    <div class="mapanel"><div class="chiphint">${t("creator.multiHint")}</div>
       <div class="maprev" id="maprev">${esc(maAuto(CF))||"<i>Brak (potrzebne co najmniej 2 ataki w turze).</i>"}</div>
-      <label>Własny tekst multiataku (opcjonalnie, zastępuje automatyczny)<textarea data-k="maText" placeholder="np. The dragon makes three Rend attacks. It can replace one attack with a use of Spellcasting.">${esc(CF.maText||"")}</textarea></label></div>
+      <label>${t("creator.customMulti")} (${currentLanguage==="pl"?"opcjonalnie, zastępuje automatyczny":"optional, replaces automatic"})<textarea data-k="maText" placeholder="e.g. The dragon makes three Rend attacks. It can replace one attack with a use of Spellcasting.">${esc(CF.maText||"")}</textarea></label></div>
     ${CF.actions.map((a,i)=>`<div class="entry">
-      <div class="erow">${inp(`actions.${i}.n`,a.n,'placeholder="Nazwa, np. Bite"')}
-        ${sel(`actions.${i}.kind`,[["attack","Atak"],["save","Rzut obronny"],["other","Inne"]],a.kind)}
+      <div class="erow">${inp(`actions.${i}.n`,a.n,`placeholder="${t("creator.namePlaceholder")}"`)}
+        ${sel(`actions.${i}.kind`,[["attack",t("creator.attack")],["save",t("creator.save")],["other",t("creator.other")]],a.kind)}
         <button class="del" data-rmrow="actions.${i}" aria-label="Usuń">×</button></div>
       ${a.kind==="attack"?`<div class="mini">
-        ${fld("Premia",inp(`actions.${i}.bonus`,a.bonus,'type="number"'))}
-        ${fld("Obrażenia",inp(`actions.${i}.dmg`,a.dmg,'placeholder="2d6+3"'))}
-        ${fld("W turze",inp(`actions.${i}.cnt`,a.cnt,'type="number" min="0" max="10"'))}
+        ${fld(t("creator.bonusDmg"),inp(`actions.${i}.bonus`,a.bonus,'type="number"'))}
+        ${fld(t("creator.damageDice"),inp(`actions.${i}.dmg`,a.dmg,'placeholder="2d6+3"'))}
+        ${fld(t("creator.turnCount"),inp(`actions.${i}.cnt`,a.cnt,'type="number" min="0" max="10"'))}
         <span class="avgdmg">śr. ${Math.floor(diceAvg(a.dmg))}</span></div>`:""}
       ${a.kind==="save"?`<div class="mini">
-        ${fld("ST",inp(`actions.${i}.dc`,a.dc,'type="number"'))}
-        ${fld("Obrażenia",inp(`actions.${i}.sdmg`,a.sdmg,'placeholder="8d6"'))}
-        ${fld("Użycie",sel(`actions.${i}.rech`,Object.entries(RECH),a.rech))}
-        <label class="chk"><input type="checkbox" data-k="actions.${i}.area" ${a.area?"checked":""}> obszar</label>
-        <label class="chk"><input type="checkbox" data-k="actions.${i}.half" ${a.half?"checked":""}> połowa przy sukcesie</label></div>`:""}
+        ${fld(t("creator.dc"),inp(`actions.${i}.dc`,a.dc,'type="number"'))}
+        ${fld(t("creator.damageDice"),inp(`actions.${i}.sdmg`,a.sdmg,'placeholder="8d6"'))}
+        ${fld(t("creator.usage"),sel(`actions.${i}.rech`,Object.entries(RECH),a.rech))}
+        <label class="chk"><input type="checkbox" data-k="actions.${i}.area" ${a.area?"checked":""}> ${t("creator.area")}</label>
+        <label class="chk"><input type="checkbox" data-k="actions.${i}.half" ${a.half?"checked":""}> ${t("creator.half")}</label></div>`:""}
       ${a.kind!=="attack"||!(+a.cnt>0)?`<label class="chk repl"><input type="checkbox" data-k="actions.${i}.repl" ${a.repl?"checked":""}> może zastąpić jeden atak w multiataku</label>`:""}
-      <textarea data-k="actions.${i}.d" placeholder="${a.kind==="other"?"Opis akcji":"Opis (opcjonalny — wygeneruję go z liczb)"}">${esc(a.d||"")}</textarea>
+      <textarea data-k="actions.${i}.d" placeholder="${a.kind==="other"?t("creator.descriptionHint"):t("creator.optionalDescriptionHint")}">${esc(a.d||"")}</textarea>
     </div>`).join("")}
     <button class="add" data-addrow="actions">Dodaj akcję</button></details>`;
 }
@@ -147,28 +147,28 @@ function renderCreForm(){
   const sug=suggestCR(F);
   $("creform").innerHTML=`
     <div class="form">
-      ${fld("Nazwa",inp("name",F.name,'placeholder="np. Hobgoblin Captain" autocomplete="off"'),"wide")}
-      ${fld("Źródło",inp("src",F.src,'list="srcList"'))}
+      ${fld(t("creator.name"),inp("name",F.name,'placeholder="e.g. Hobgoblin Captain" autocomplete="off"'),"wide")}
+      ${fld(t("creator.source"),inp("src",F.src,'list="srcList"'))}
       ${fld("CR",sel("cr",CRS.map(c=>[c,`${c} (${fmt(XP[c])} XP)`]),F.cr))}
-      ${fld("Rozmiar",sel("size",SIZES.map(s=>[s,s]),F.size))}
-      ${fld("Typ",sel("type",Object.entries(TYPES),F.type))}
-      ${fld("Charakter",inp("align",F.align),"wide")}
+      ${fld(t("creator.size"),sel("size",SIZES.map(s=>[s,s]),F.size))}
+      ${fld(t("creator.type"),sel("type",Object.entries(TYPES),F.type))}
+      ${fld(t("creator.align"),inp("align",F.align),"wide")}
     </div>
-    <div class="sugg" id="sugg">${sug?`Sugerowane CR wg DMG: <b>${sug.cr}</b> <span>(obrona ${sug.def}, atak ${sug.off} przy ok. ${sug.dpr} obrażeń na turę)</span>${sug.cr!==F.cr?` <button class="textbtn" data-usecr="${sug.cr}">Ustaw ${sug.cr}</button>`:" ✓"}`:"Dodaj atak z obrażeniami, a podpowiem CR."}</div>
+    <div class="sugg" id="sugg">${sug?`${t("creator.suggest")}: <b>${sug.cr}</b> <span>(${t("creator.defence")} ${sug.def}, ${t("creator.offence")} ${sug.off} ${currentLanguage==="pl"?"przy ok.":"at approx."} ${sug.dpr} ${t("creator.avgDpr")})</span>${sug.cr!==F.cr?` <button class="textbtn" data-usecr="${sug.cr}">${t("creator.setCr")} ${sug.cr}</button>`:" ✓"}`:t("creator.addAttack")}</div>
     <div class="form f3">
-      ${fld("KP",inp("ac",F.ac,'type="number"'))}
-      ${fld("Opis KP",inp("acNote",F.acNote,'placeholder="natural armor"'),"span2")}
-      ${fld("HP",inp("hp",F.hp,'type="number"'))}
-      ${fld("Kości HP",inp("hd",F.hd,'placeholder="6d10+12"'))}
-      ${fld("Prędkość",inp("speed",F.speed))}
+      ${fld(t("creator.ac"),inp("ac",F.ac,'type="number"'))}
+      ${fld(t("creator.acNote"),inp("acNote",F.acNote,'placeholder="natural armor"'),"span2")}
+      ${fld(t("creator.hp"),inp("hp",F.hp,'type="number"'))}
+      ${fld(t("creator.hitDice"),inp("hd",F.hd,'placeholder="6d10+12"'))}
+      ${fld(t("creator.speed"),inp("speed",F.speed))}
     </div>
     <div class="abils">${["STR","DEX","CON","INT","WIS","CHA"].map((k,i)=>`<label>${k}${inp(`ab.${i}`,F.ab[i],'type="number" min="1" max="30"')}<span>${mod(F.ab[i])}</span></label>`).join("")}</div>
     ${pickerSections()}
-    ${listEditor("traits",F.traits,"Cechy","Opis cechy, np. Pack Tactics")}
+    ${listEditor("traits",F.traits,t("creator.traits"),t("creator.description")+" e.g. Pack Tactics")}
     ${actionEditor()}
-    ${listEditor("bonus",F.bonus,"Akcje bonusowe","Opis akcji bonusowej")}
-    ${listEditor("reactions",F.reactions,"Reakcje","Opis reakcji")}
-    ${listEditor("legendary",F.legendary,"Akcje legendarne","Opis akcji legendarnej")}
+    ${listEditor("bonus",F.bonus,t("creator.bonus"),t("creator.description"))}
+    ${listEditor("reactions",F.reactions,t("creator.reactions"),t("creator.description"))}
+    ${listEditor("legendary",F.legendary,t("creator.legendary"),t("creator.description"))}
     <label class="notesf">Notatki MG<textarea data-k="notes" placeholder="Taktyka, fabuła, łup…">${esc(F.notes||"")}</textarea></label>`;
 }
 function renderCrePreview(){
@@ -178,7 +178,7 @@ function renderCrePreview(){
 }
 let creT=null;
 function creRefresh(full){clearTimeout(creT);if(full){renderCreForm();renderCrePreview()}else creT=setTimeout(()=>{renderCrePreview();
-  const sug=suggestCR(CF);$("sugg").innerHTML=sug?`Sugerowane CR wg DMG: <b>${sug.cr}</b> <span>(obrona ${sug.def}, atak ${sug.off} przy ok. ${sug.dpr} obrażeń na turę)</span>${sug.cr!==CF.cr?` <button class="textbtn" data-usecr="${sug.cr}">Ustaw ${sug.cr}</button>`:" ✓"}`:"Dodaj atak z obrażeniami, a podpowiem CR.";
+  const sug=suggestCR(CF);$("sugg").innerHTML=sug?`${t("creator.suggest")}: <b>${sug.cr}</b> <span>(${t("creator.defence")} ${sug.def}, ${t("creator.offence")} ${sug.off} ${currentLanguage==="pl"?"przy ok.":"at approx."} ${sug.dpr} ${t("creator.avgDpr")})</span>${sug.cr!==CF.cr?` <button class="textbtn" data-usecr="${sug.cr}">${t("creator.setCr")} ${sug.cr}</button>`:" ✓"}`:t("creator.addAttack");
   document.querySelectorAll("#creform .avgdmg").forEach((el,i)=>{const a=CF.actions.filter(x=>x.kind==="attack")[i];if(a)el.textContent="śr. "+Math.floor(diceAvg(a.dmg))});
   updateComputed();
   const mp=$("maprev");if(mp)mp.innerHTML=esc(maAuto(CF))||"<i>Brak (potrzebne co najmniej 2 ataki w turze).</i>";
@@ -210,15 +210,15 @@ $("creform").addEventListener("click",e=>{
 });
 function openCreator(form,editKey){
   CF=normForm(structuredClone(form||blankForm()));creEditKey=editKey||null;
-  $("cretitle").textContent=editKey?"Edytuj potwora":"Kreator statblocka";
+  $("cretitle").textContent=editKey?t("creator.edit"):t("ui.statblockCreator");
   $("cremsg").textContent="";creRefresh(true);if(dlg.open)dlg.close();if(sbd.open)sbd.close();cre.showModal();
 }
 $("creclose").onclick=()=>cre.close();
 $("cresave").onclick=()=>{
-  const name=CF.name.trim();if(!name){$("cremsg").textContent="Podaj nazwę potwora.";$("cremsg").className="msg err";document.querySelector('#creform [data-k="name"]').focus();return}
-  const src=(CF.src||"").trim()||"Homebrew";if(src==="SRD"){$("cremsg").textContent="Źródło „SRD” jest zarezerwowane dla wbudowanej bazy.";$("cremsg").className="msg err";return}
+  const name=CF.name.trim();if(!name){$("cremsg").textContent=t("creator.noName");$("cremsg").className="msg err";document.querySelector('#creform [data-k="name"]').focus();return}
+  const src=(CF.src||"").trim()||"Homebrew";if(src==="SRD"){$("cremsg").textContent=t("creator.srdReserved");$("cremsg").className="msg err";return}
   if(SRD[S.rules].some(x=>x.name.toLowerCase()===name.toLowerCase())){
-    $("cremsg").textContent=`„${name}” jest już w SRD. Zmień nazwę, np. „${name} (${src})”.`;$("cremsg").className="msg err";
+    $("cremsg").textContent=t("creator.srdClash",{name,source:src});$("cremsg").className="msg err";
     document.querySelector('#creform [data-k="name"]').focus();return}
   CF.name=name;CF.src=src;
   const rec={name,cr:CF.cr,type:CF.type,src,sb:formToSB(CF),form:structuredClone(CF),...(CF.notes?{notes:CF.notes}:{})};

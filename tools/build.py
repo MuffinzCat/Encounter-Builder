@@ -71,6 +71,6 @@ if __name__ == "__main__":
     DIST.mkdir(exist_ok=True)
     out = DIST / "encounter-builder.html"
     out.write_text(build_html(), encoding="utf-8")
-    print(f"Zbudowano {out} ({out.stat().st_size // 1024} KB)")
+    print(f"Built {out} ({out.stat().st_size // 1024} KB)")
     if "--package" in sys.argv:
-        print(f"Paczka: {package(out)}")
+        print(f"Package: {package(out)}")

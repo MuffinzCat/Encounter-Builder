@@ -27,6 +27,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .seg button{border:0;background:transparent;color:var(--muted);font:500 13px var(--sans);padding:4px 9px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--win)}
+.seg.lang button.active{background:var(--ink);color:var(--win)}
 .icon{border:0;background:none;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:4px;border-radius:6px}
 .resetbtn{font:500 14px var(--sans);background:none;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 11px;cursor:pointer}
 .resetbtn:hover{border-color:var(--accent);color:var(--accent)}

@@ -23,21 +23,21 @@ function openSB(name,cr,formIdx=0){
   let html;
   if(m&&m.sb){
     const forms=m.sb.forms||[m.sb],f=forms[formIdx]||forms[0];
-    html=`<div class="top"><div><h3>${esc(m.name)}</h3><div class="sub">${esc(f.h)}</div></div><button class="icon" data-close aria-label="Zamknij">×</button></div>
+    html=`<div class="top"><div><h3>${esc(m.name)}</h3><div class="sub">${esc(f.h)}</div></div><button class="icon" data-close aria-label="${t("ui.close")}">×</button></div>
       ${forms.length>1?`<div class="forms">${forms.map((x,i)=>`<button data-form="${i}" aria-pressed="${i===formIdx}">${esc(x.f)}</button>`).join("")}</div>`:""}
       ${sbBody(f)}
-      ${m.custom?`${m.notes?`<h4>Notatki MG</h4><div class="notes">${esc(m.notes)}</div>`:""}<div class="lic">Twój potwór · źródło: ${esc(m.src)}</div>`
-        :`<div class="lic">Źródło: System Reference Document ${S.rules==="2014"?"5.1":"5.2"} © Wizards of the Coast LLC, licencja CC-BY 4.0. Dane: projekt 5e-bits/5e-database.</div>`}`;
+      ${m.custom?`${m.notes?`<h4>${t("statblock.gmNotes")}</h4><div class="notes">${esc(m.notes)}</div>`:""}<div class="lic">${t("statblock.custom")} · ${t("statblock.source")}: ${esc(m.src)}</div>`
+        :`<div class="lic">${t("statblock.srdSource")} ${S.rules==="2014"?"5.1":"5.2"} ${t("statblock.license")}</div>`}`;
   }else{
     const src=m?m.src:"—",type=m?(TYPES[m.type]||m.type):"";
-    html=`<div class="top"><div><h3>${esc(name)}</h3><div class="sub">${esc(type)}${m?`, źródło: ${esc(src)}`:""}</div></div><button class="icon" data-close aria-label="Zamknij">×</button></div>
+    html=`<div class="top"><div><h3>${esc(name)}</h3><div class="sub">${esc(type)}${m?`, ${t("statblock.source")}: ${esc(src)}`:""}</div></div><button class="icon" data-close aria-label="${t("ui.close")}">×</button></div>
       <div class="rule"></div>
       <p><span class="k">Challenge</span> ${cr} (${fmt(XP[cr])} XP)</p>
-      ${m&&m.notes?`<div class="notes">${esc(m.notes)}</div>`:`<p style="color:var(--muted)">Brak statblocku. ${m&&m.custom?"Kliknij „Edytuj w kreatorze”, żeby go uzupełnić.":"Ten potwór nie ma danych w bazie."}</p>`}`;
+      ${m&&m.notes?`<div class="notes">${esc(m.notes)}</div>`:`<p style="color:var(--muted)">${t("statblock.noStatblock")} ${m&&m.custom?t("statblock.completeCustom"):t("statblock.noData")}</p>`}`;
   }
-  html+=`<div class="acts"><button class="primary" data-addsb>Dodaj do starcia</button>
-    ${m?(m.custom?`<button class="ghostbtn" data-editc>Edytuj w kreatorze</button>`:m.sb?`<button class="ghostbtn" data-copyc>Skopiuj do kreatora</button>`:""):""}
-    ${inEnc?`<span class="msg">W starciu: ${inEnc.n}</span>`:""}</div>`;
+  html+=`<div class="acts"><button class="primary" data-addsb>${t("ui.add")}</button>
+    ${m?(m.custom?`<button class="ghostbtn" data-editc>${t("statblock.editCreator")}</button>`:m.sb?`<button class="ghostbtn" data-copyc>${t("statblock.copyCreator")}</button>`:""):""}
+    ${inEnc?`<span class="msg">${t("statblock.inEncounter")}: ${inEnc.n}</span>`:""}</div>`;
   $("sb").innerHTML=html;$("sb").dataset.n=name;$("sb").dataset.c=cr;$("sb").dataset.f=formIdx;
   if(!sbd.open)sbd.showModal();
 }
