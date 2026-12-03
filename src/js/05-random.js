@@ -3,11 +3,11 @@ function roll(){
   const target=S.target,maxTypes=+S.types,th=thresholds();
   const theme=THEMES.find(t=>t.id===S.theme)||THEMES[0];
   const pool=filtered().filter(m=>inTheme(m,theme));
-  if(!pool.length){$("randnote").textContent=`W bestiariuszu (po filtrach) nie ma potworów z motywu „${theme.name}”. Poluzuj filtry albo zmień motyw.`;return}
+  if(!pool.length){$("randnote").textContent=t("random.noTheme",{theme:t("theme."+theme.id)});return}
   if(!S.party.length)return;
   const b=bounds(th),lo=b[target],hi=b[target+1],center=(lo+hi)/2;
   const usable=pool.filter(m=>evaluate([{cr:m.cr,n:1}],th).xp<=hi);
-  if(!usable.length){$("randnote").textContent=`Każdy potwór z bestiariusza jest za mocny na ${LABELS[target]}. Zmień filtry CR albo podnieś trudność.`;return}
+  if(!usable.length){$("randnote").textContent=t("random.allTooStrong",{difficulty:t(DIFFICULTY_KEYS[target])});return}
   const cands=[];
   for(let t=0;t<2500;t++){
     const k=1+Math.floor(Math.random()*maxTypes);
@@ -32,11 +32,11 @@ function roll(){
       }
     }
   }
-  if(!cands.length){$("randnote").textContent=`Nie udało się złożyć starcia ${LABELS[target]} z motywu „${theme.name}”. Spróbuj innej trudności, zakresu CR albo liczby rodzajów.`;return}
+  if(!cands.length){$("randnote").textContent=t("random.failed",{difficulty:t(DIFFICULTY_KEYS[target]),theme:t("theme."+theme.id)});return}
   cands.sort((a,b)=>a.score-b.score);
   const best=cands[0].score,good=cands.filter(c=>c.score<=best+0.15);
   const pick=good[Math.floor(Math.random()*good.length)];
   undo=structuredClone(S.mons);
   S.mons=pick.mons;render();
-  $("randnote").innerHTML=`Wylosowano starcie ${LABELS[target]}${theme.id!=="any"?` · ${theme.name}`:""}. <button class="textbtn" id="undo">Cofnij</button>`;
+  $("randnote").innerHTML=`${t("random.rolled",{difficulty:t(DIFFICULTY_KEYS[target])})}${theme.id!=="any"?` · ${t("theme."+theme.id)}`:""}. <button class="textbtn" id="undo">${t("ui.undo")}</button>`;
 }

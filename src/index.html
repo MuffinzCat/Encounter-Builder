@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -14,20 +14,23 @@
 <div class="win">
   <div class="bar">
     <h1>Encounter Builder</h1>
-    <div class="seg" id="rules" role="group" aria-label="Zasady">
+    <div class="seg" id="rules" role="group" data-i18n-aria="ui.rules">
       <button data-r="2014">DMG 2014</button><button data-r="2024">DMG 2024</button>
     </div>
-    <button class="resetbtn" id="reset" title="Czyści starcie: jeden druid na 3. poziomie, bez potworów, symulacja na Typowa/Świeża, losowanie na Dowolny motyw/Moderate.">Wyczyść</button>
+    <div class="seg lang" role="group" aria-label="Language">
+      <button class="lang-btn" data-lang="en" data-i18n="ui.english">English</button><button class="lang-btn" data-lang="pl" data-i18n="ui.polish">Polski</button>
+    </div>
+    <button class="resetbtn" id="reset" data-i18n="ui.reset" data-i18n-title="ui.resetTitle">Clear</button>
   </div>
 
   <div class="cols">
-    <aside class="lib" aria-label="Biblioteka potworów">
+    <aside class="lib" data-i18n-aria="ui.bestiary" aria-label="Bestiary">
       <div class="libhead">
-        <h2>Bestiariusz <small id="libcount"></small></h2><div class="edition" id="edinfo"></div>
-        <input id="q" type="search" placeholder="Filtruj po nazwie…" autocomplete="off">
+        <h2><span data-i18n="ui.bestiary">Bestiary</span> <small id="libcount"></small></h2><div class="edition" id="edinfo"></div>
+        <input id="q" type="search" data-i18n-placeholder="ui.filter" placeholder="Filter by name..." autocomplete="off">
         <div class="libctl">
-          <select id="ftype" aria-label="Typ"></select>
-          <select id="fsrc" aria-label="Źródło"></select>
+          <select id="ftype" data-i18n-aria="ui.type" aria-label="Type"></select>
+          <select id="fsrc" data-i18n-aria="ui.source" aria-label="Source"></select>
         </div>
         <div class="libctl">
           CR od <select id="crmin"></select> do <select id="crmax"></select>
@@ -36,7 +39,7 @@
         </div>
       </div>
       <div class="liblist" id="lib"></div>
-      <div class="libfoot"><button class="add" id="openCreator">Stwórz potwora</button><button class="add" id="openCustom">Import i twoje potwory</button></div>
+      <div class="libfoot"><button class="add" id="openCreator" data-i18n="ui.createMonster">Create monster</button><button class="add" id="openCustom" data-i18n="ui.customMonsters">Import and your monsters</button></div>
     </aside>
 
     <div class="calc">
@@ -54,44 +57,44 @@
       </div>
 
       <div class="sim" id="sim" aria-live="polite">
-        <h2>Symulacja walki <small id="simcount"></small></h2>
+        <h2><span data-i18n="ui.simulation">Combat simulation</span> <small id="simcount"></small></h2>
         <div class="simset">
-          <div class="seg" id="opt" role="group" aria-label="Poziom optymalizacji drużyny">
-            <button data-v="casual" title="Obrażenia −15%, KP −1">Luźna</button><button data-v="typical" title="Wartości bazowe">Typowa</button><button data-v="optimized" title="Obrażenia +20%, KP +1, trafienie +1">Zoptymalizowana</button>
+          <div class="seg" id="opt" role="group" data-i18n-aria="ui.optGroup" aria-label="Party optimization level">
+            <button data-v="casual" data-i18n="ui.casual" data-i18n-title="ui.casualTitle">Casual</button><button data-v="typical" data-i18n="ui.typical" data-i18n-title="ui.typicalTitle">Typical</button><button data-v="optimized" data-i18n="ui.optimized" data-i18n-title="ui.optimizedTitle">Optimized</button>
           </div>
-          <div class="seg" id="res" role="group" aria-label="Stan zasobów drużyny">
-            <button data-v="fresh" title="Pełne HP i zasoby">Świeża</button><button data-v="used" title="75% HP, połowa zasobów">Po walkach</button><button data-v="low" title="50% HP, ok. 15% zasobów">Na oparach</button>
+          <div class="seg" id="res" role="group" data-i18n-aria="ui.resourceGroup" aria-label="Party resource state">
+            <button data-v="fresh" data-i18n="ui.fresh" data-i18n-title="ui.freshTitle">Fresh</button><button data-v="used" data-i18n="ui.used" data-i18n-title="ui.usedTitle">After fights</button><button data-v="low" data-i18n="ui.low" data-i18n-title="ui.lowTitle">Running on empty</button>
           </div>
         </div>
         <div id="simout"></div>
       </div>
 
       <section>
-        <h2>Drużyna <small id="partysum"></small></h2>
+        <h2><span data-i18n="ui.party">Party</span> <small id="partysum"></small></h2>
         <div class="list" id="party"></div>
-        <button class="add" id="addgroup">Dodaj postać</button>
+        <button class="add" id="addgroup" data-i18n="ui.addCharacter">Add character</button>
       </section>
 
       <section>
-        <h2>Losuj starcie <small id="poolinfo"></small></h2>
+        <h2><span data-i18n="ui.rollEncounter">Roll encounter</span> <small id="poolinfo"></small></h2>
         <div class="rand">
           <div class="seg" id="target">
-            <button data-d="1">Low</button><button data-d="2">Moderate</button><button data-d="3">High</button><button data-d="4">Deadly</button>
+            <button data-d="1" data-i18n="ui.difficulty.low">Low</button><button data-d="2" data-i18n="ui.difficulty.moderate">Moderate</button><button data-d="3" data-i18n="ui.difficulty.high">High</button><button data-d="4" data-i18n="ui.difficulty.deadly">Deadly</button>
           </div>
-          <select id="theme" aria-label="Motyw"></select>
-          <select id="types" aria-label="Ile rodzajów potworów">
-            <option value="1">1 rodzaj</option><option value="2">do 2 rodzajów</option><option value="3" selected>do 3 rodzajów</option>
+          <select id="theme" data-i18n-aria="ui.theme" aria-label="Theme"></select>
+          <select id="types" data-i18n-aria="ui.monsterTypeCount" aria-label="Number of monster kinds">
+            <option value="1" data-i18n="ui.oneKind">1 kind</option><option value="2" data-i18n="ui.twoKinds">up to 2 kinds</option><option value="3" selected data-i18n="ui.threeKinds">up to 3 kinds</option>
           </select>
-          <button class="primary" id="roll">🎲 Losuj</button>
+          <button class="primary" id="roll">🎲 <span data-i18n="ui.roll">Roll</span></button>
         </div>
         <div class="randnote" id="randnote"></div>
       </section>
 
       <section id="drop">
-        <h2>Starcie <small id="monsum"></small></h2>
+        <h2><span data-i18n="ui.encounter">Encounter</span> <small id="monsum"></small></h2>
         <div class="adj">
-          <button class="adjbtn" id="easier" title="Przesuń starcie o jeden stopień w dół">− Łatwiej</button>
-          <button class="adjbtn" id="harder" title="Przesuń starcie o jeden stopień w górę">Trudniej +</button>
+          <button class="adjbtn" id="easier" data-i18n="ui.easier" data-i18n-title="ui.easierTitle">- Easier</button>
+          <button class="adjbtn" id="harder" data-i18n="ui.harder" data-i18n-title="ui.harderTitle">Harder +</button>
         </div>
         <div class="adjnote" id="adjnote"></div>
         <div class="list" id="mons"></div>
@@ -104,28 +107,28 @@
 
 <dialog id="dlg">
   <div class="dlg">
-    <h3><span>Własne potwory <span class="edition" id="dlged"></span></span> <button class="icon" id="closeDlg" aria-label="Zamknij">×</button></h3>
+    <h3><span><span data-i18n="ui.customTitle">Custom monsters</span> <span class="edition" id="dlged"></span></span> <button class="icon" id="closeDlg" data-i18n-aria="ui.close" aria-label="Close">×</button></h3>
     <div class="tabs" role="tablist">
-      <button data-p="one" aria-selected="true">Szybko</button><button data-p="bulk" aria-selected="false">Import listy</button><button data-p="mine" aria-selected="false">Twoje (<span id="minecount">0</span>)</button>
+      <button data-p="one" aria-selected="true" data-i18n="ui.quick">Quick</button><button data-p="bulk" aria-selected="false" data-i18n="ui.bulk">List import</button><button data-p="mine" aria-selected="false"><span data-i18n="ui.mine">Your monsters</span> (<span id="minecount">0</span>)</button>
     </div>
     <div class="pane on" data-p="one">
-      <div class="msg">Tylko nazwa i CR — symulacja użyje wytycznych DMG. Pełny statblock zrobisz w <button class="textbtn" id="toCreator">kreatorze</button>.</div>
+      <div class="msg"><span data-i18n="ui.quickIntro">Name and CR only — simulation uses DMG guidelines. Build a full statblock in the</span> <button class="textbtn" id="toCreator" data-i18n="ui.creator">creator</button>.</div>
       <div class="form">
-        <label class="wide">Nazwa<input id="cName" placeholder="np. Hobgoblin Captain" autocomplete="off"></label>
-        <label>CR<select id="cCr"></select></label>
-        <label>Typ<select id="cType"></select></label>
-        <label class="wide">Źródło<input id="cSrc" list="srcList" placeholder="np. MotM, Volo, homebrew" autocomplete="off"></label>
-        <label class="wide">Statblock albo notatki (opcjonalnie)<textarea id="cNotes" style="min-height:90px" placeholder="AC 17, HP 39, ataki, zdolności… cokolwiek chcesz mieć pod ręką"></textarea></label>
+        <label class="wide"><span data-i18n="ui.name">Name</span><input id="cName" data-i18n-placeholder="ui.nameExample" placeholder="e.g. Hobgoblin Captain" autocomplete="off"></label>
+        <label><span data-i18n="ui.cr">CR</span><select id="cCr"></select></label>
+        <label><span data-i18n="ui.type">Type</span><select id="cType"></select></label>
+        <label class="wide"><span data-i18n="ui.source">Source</span><input id="cSrc" list="srcList" data-i18n-placeholder="ui.sourceExample" placeholder="e.g. MotM, Volo, homebrew" autocomplete="off"></label>
+        <label class="wide"><span data-i18n="ui.notes">Statblock or notes (optional)</span><textarea id="cNotes" style="min-height:90px" data-i18n-placeholder="ui.notesPlaceholder" placeholder="AC 17, HP 39, attacks, abilities... anything you want at hand"></textarea></label>
       </div>
       <datalist id="srcList"></datalist>
-      <div class="row"><button class="primary" id="cAdd">Dodaj do bestiariusza</button><span class="msg" id="cMsg"></span></div>
+      <div class="row"><button class="primary" id="cAdd" data-i18n="ui.addToBestiary">Add to bestiary</button><span class="msg" id="cMsg"></span></div>
     </div>
     <div class="pane" data-p="bulk">
-      <div class="msg">Jeden potwór na linię: <b>nazwa; CR; typ; źródło</b>. Typ i źródło są opcjonalne, typ możesz wpisać po polsku albo angielsku. Przyjmuję też JSON z eksportu.</div>
+      <div class="msg"><span data-i18n="ui.bulkIntro">One monster per line:</span> <b data-i18n="ui.bulkFormat">name; CR; type; source</b>. <span data-i18n="ui.optionalType">Type and source are optional. JSON from export is also accepted.</span></div>
       <textarea id="bulk" spellcheck="false" placeholder="Hobgoblin Captain; 3; humanoid; MotM
 Kobold Scale Sorcerer; 1; humanoid; MotM
 Gauth; 6; aberration; MotM"></textarea>
-      <div class="row"><button class="primary" id="bImport">Importuj</button><button class="ghostbtn" id="bExport">Eksportuj moje do schowka</button><span class="msg" id="bMsg"></span></div>
+      <div class="row"><button class="primary" id="bImport" data-i18n="ui.import">Import</button><button class="ghostbtn" id="bExport" data-i18n="ui.export">Export mine to clipboard</button><span class="msg" id="bMsg"></span></div>
     </div>
     <div class="pane" data-p="mine">
       <div class="mine" id="mine"></div>
@@ -133,15 +136,16 @@ Gauth; 6; aberration; MotM"></textarea>
   </div>
 </dialog>
 
-<dialog id="cre" aria-label="Kreator statblocka">
-  <div class="crehead"><h3 id="cretitle">Kreator statblocka</h3><span class="msg" id="cremsg"></span>
-    <button class="ghostbtn" id="creclose">Anuluj</button><button class="primary" id="cresave">Zapisz potwora</button></div>
+<dialog id="cre" data-i18n-aria="ui.statblockCreator" aria-label="Statblock creator">
+  <div class="crehead"><h3 id="cretitle" data-i18n="ui.statblockCreator">Statblock creator</h3><span class="msg" id="cremsg"></span>
+    <button class="ghostbtn" id="creclose" data-i18n="ui.cancel">Cancel</button><button class="primary" id="cresave" data-i18n="ui.saveMonster">Save monster</button></div>
   <div class="crebody"><div id="creform"></div><div id="crepreview" class="sb"></div></div>
 </dialog>
 <dialog id="sbd"><div class="sb" id="sb"></div></dialog>
 
 <!-- build:scripts -->
 <script src="data/srd-data.js"></script>
+<script src="js/00-i18n.js"></script>
 <script src="js/00-config.js"></script>
 <script src="js/01-state.js"></script>
 <script src="js/02-rules.js"></script>

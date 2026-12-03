@@ -4,9 +4,9 @@ A combat encounter planner for Dungeons & Dragons 5e. It rates how dangerous a f
 
 It supports both rule sets side by side: the 2014 *Dungeon Master's Guide* (XP thresholds with group multipliers) and the 2024 revision (XP budgets), each with its own SRD bestiary.
 
-**[Open the live app](https://<scrubbed-url-domain>/Encounter-Builder/)** — no install, runs entirely in the browser.
+**[Open the fork app](https://muffinzcat.github.io/Encounter-Builder/)** — no install, runs entirely in the browser.
 
-> This fork is preparing a complete English localisation. Until that work is merged, the application interface remains Polish while monster names and statblocks remain English, as in the SRD.
+English is the default interface. Polish is available through the in-app language selector. Monster names and statblocks remain in English, as in the SRD.
 
 ![Encounter Builder: bestiary, difficulty meter, fight simulation and a rolled encounter](docs/screenshots/main-light.png)
 
@@ -30,7 +30,7 @@ Plain HTML, CSS and JavaScript — no framework, no bundler, no server. The sour
 
 The monster data is generated from the [5e-bits/5e-database](https://<scrubbed-url-domain>/5e-bits/5e-database) project by `tools/fetch_srd.py`, which normalises both SRD editions into a compact statblock format and derives a combat profile for each monster used by the simulation.
 
-A detailed walkthrough of the modules and data structures (in Polish) is in [docs/DEVELOPMENT.pl.md](docs/DEVELOPMENT.pl.md). An English developer guide is planned as part of the localisation work in issue #2.
+A detailed walkthrough of the modules and data structures (in Polish) is in [docs/DEVELOPMENT.pl.md](docs/DEVELOPMENT.pl.md). The English guide is [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ```
 src/

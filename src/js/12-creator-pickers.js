@@ -5,7 +5,7 @@ const SKILLS=[["Acrobatics",1],["Animal Handling",4],["Arcana",3],["Athletics",0
 const ABBR=["Str","Dex","Con","Int","Wis","Cha"];
 const SENSES=["darkvision","blindsight","tremorsense","truesight"],RANGES=[0,10,15,20,30,60,90,120,150,300];
 const LANGS=["Common","Draconic","Abyssal","Infernal","Celestial","Giant","Elvish","Dwarvish","Gnomish","Goblin","Halfling","Orc","Sylvan","Undercommon","Deep Speech","Primordial","Aquan","Auran","Ignan","Terran","Thieves' Cant","Druidic"];
-const DSTATE=["","res","imm","vul"],DLABEL={res:"odp.",imm:"niewr.",vul:"podat."};
+const DSTATE=["","res","imm","vul"],DLABEL={res:t("picker.resShort"),imm:t("picker.immShort"),vul:t("picker.vulShort")};
 const NONMAG=/bludgeoning, piercing, and slashing (?:damage )?from nonmagical (?:weapons|attacks)(?! that)/i;
 const abMod=(F,i)=>Math.floor(((+F.ab[i]||10)-10)/2);
 const sgn=v=>(v>=0?"+":"−")+Math.abs(v);
@@ -55,31 +55,31 @@ function pickerSections(){
   const F=CF,pb=pbOf(F.cr);
   const chip=(attrs,cls,label,extra="")=>`<button type="button" class="chip ${cls}" ${attrs}>${label}${extra}</button>`;
   return `
-  <details class="grp" data-sec="prof" ${creOpen.has("prof")?"open":""}><summary>Rzuty obronne i umiejętności <small>${F.savesP.length+Object.keys(F.skillsP).length||""}</small></summary>
-    <div class="chiphint">Rzuty obronne (premia = modyfikator + biegłość ${sgn(pb)}):</div>
+  <details class="grp" data-sec="prof" ${creOpen.has("prof")?"open":""}><summary>${t("picker.prof")} <small>${F.savesP.length+Object.keys(F.skillsP).length||""}</small></summary>
+    <div class="chiphint">${t("picker.saveHint")} ${sgn(pb)}):</div>
     <div class="chips">${ABBR.map((a,i)=>chip(`data-sv="${i}"`,F.savesP.includes(i)?"on":"",a.toUpperCase(),` <b data-svb="${i}">${sgn(abMod(F,i)+(F.savesP.includes(i)?pb:0))}</b>`)).join("")}</div>
-    <div class="chiphint">Umiejętności — kliknij raz: biegłość, drugi raz: ekspertyza, trzeci: usuń.</div>
+    <div class="chiphint">${t("picker.skillHint")}</div>
     <div class="chips">${SKILLS.map(([n])=>{const p=F.skillsP[n]||0;return chip(`data-sk="${n}"`,p===2?"on2":p?"on":"",n,p?` <b data-skb="${n}">${sgn(skillBonus(F,n))}</b>`:"")}).join("")}</div>
   </details>
-  <details class="grp" data-sec="dmg" ${creOpen.has("dmg")?"open":""}><summary>Obrażenia i stany <small>${Object.keys(F.dmg).length+F.cond.length+(F.nonmag?1:0)||""}</small></summary>
-    <div class="chiphint">Klikaj typ obrażeń: <span class="tag res">odporność</span> → <span class="tag imm">niewrażliwość</span> → <span class="tag vul">podatność</span> → brak.</div>
+  <details class="grp" data-sec="dmg" ${creOpen.has("dmg")?"open":""}><summary>${t("picker.dmg")} <small>${Object.keys(F.dmg).length+F.cond.length+(F.nonmag?1:0)||""}</small></summary>
+    <div class="chiphint">${t("picker.damageHint")} <span class="tag res">${t("picker.res")}</span> → <span class="tag imm">${t("picker.imm")}</span> → <span class="tag vul">${t("picker.vul")}</span> → ${t("picker.none")}.</div>
     <div class="chips">${DMG_TYPES.map(t=>{const st=F.dmg[t]||"";return chip(`data-dmg="${t}"`,st,t,st?` <span class="tag ${st}">${DLABEL[st]}</span>`:"")}).join("")}</div>
-    <div class="form"><label class="wide">Fizyczne (bludgeoning, piercing, slashing) z niemagicznych ataków
-      ${sel("nonmag",[["","—"],["res","odporność"],["imm","niewrażliwość"]],F.nonmag)}</label></div>
-    <div class="chiphint">Odporność na stany:</div>
+    <div class="form"><label class="wide">${t("picker.physical")}
+      ${sel("nonmag",[["","—"],["res",t("picker.res")],["imm",t("picker.imm")]],F.nonmag)}</label></div>
+    <div class="chiphint">${t("picker.conditions")}:</div>
     <div class="chips">${CONDS.map(c=>chip(`data-cond="${c}"`,F.cond.includes(c)?"on":"",c)).join("")}</div>
-    ${fld("Inne stany",inp("condX",F.condX))}
-    <div class="form f3">${fld("Inne odporności",inp("resX",F.resX,'placeholder="np. damage from spells"'))}${fld("Inne niewrażliwości",inp("immX",F.immX))}${fld("Inne podatności",inp("vulX",F.vulX))}</div>
+    ${fld(t("picker.otherConditions"),inp("condX",F.condX))}
+    <div class="form f3">${fld(t("picker.otherRes"),inp("resX",F.resX,'placeholder="e.g. damage from spells"'))}${fld(t("picker.otherImm"),inp("immX",F.immX))}${fld(t("picker.otherVul"),inp("vulX",F.vulX))}</div>
   </details>
-  <details class="grp" data-sec="senses" ${creOpen.has("senses")?"open":""}><summary>Zmysły i języki <small>${Object.values(F.sensesS).filter(Boolean).length+F.langsL.length+(F.tele?1:0)||""}</small></summary>
+  <details class="grp" data-sec="senses" ${creOpen.has("senses")?"open":""}><summary>${t("picker.senses")} <small>${Object.values(F.sensesS).filter(Boolean).length+F.langsL.length+(F.tele?1:0)||""}</small></summary>
     <div class="form f4">${SENSES.map(s=>fld(s,`<select data-k="sensesS.${s}" data-num>${RANGES.map(r=>`<option value="${r}" ${+F.sensesS[s]===r?"selected":""}>${r?r+" ft.":"—"}</option>`).join("")}</select>`)).join("")}</div>
-    <div class="row" style="font-size:13px;color:var(--muted)"><label class="chk"><input type="checkbox" data-k="blindB" ${F.blindB?"checked":""}> ślepy poza zasięgiem blindsight</label>
-      <span style="flex:1"></span><span>Pasywna percepcja: <b id="ppval" style="color:var(--ink)">${passivePerc(F)}</b> (liczona automatycznie)</span></div>
-    ${fld("Inne zmysły",inp("sensesX",F.sensesX,'placeholder="np. darkvision 120 ft. (unimpeded by magical darkness)"'))}
-    <div class="chiphint">Języki:</div>
+    <div class="row" style="font-size:13px;color:var(--muted)"><label class="chk"><input type="checkbox" data-k="blindB" ${F.blindB?"checked":""}> ${t("picker.blind")}</label>
+      <span style="flex:1"></span><span>${t("picker.passive")}: <b id="ppval" style="color:var(--ink)">${passivePerc(F)}</b> (${t("picker.auto")})</span></div>
+    ${fld(t("picker.otherSenses"),inp("sensesX",F.sensesX,'placeholder="e.g. darkvision 120 ft. (unimpeded by magical darkness)"'))}
+    <div class="chiphint">${t("picker.languages")}:</div>
     <div class="chips">${LANGS.map(l=>chip(`data-lang="${esc(l)}"`,F.langsL.includes(l)?"on":"",esc(l))).join("")}</div>
-    <div class="form"><label>Telepatia<select data-k="tele" data-num>${[0,30,60,120,300].map(r=>`<option value="${r}" ${+F.tele===r?"selected":""}>${r?r+" ft.":"—"}</option>`).join("")}</select></label>
-      ${fld("Inne języki",inp("langsX",F.langsX,'placeholder="np. understands Common but can\'t speak"'))}</div>
+${[0,30,60,120,300].map(r=>`<option value="${r}" ${+F.tele===r?"selected":""}>${r?r+" ft.":"—"}</option>`).join("")}</select></label>
+      ${fld(t("picker.otherLanguages"),inp("langsX",F.langsX,'placeholder="e.g. understands Common but can\'t speak"'))}</div>
   </details>`;
 }
 function updateComputed(){

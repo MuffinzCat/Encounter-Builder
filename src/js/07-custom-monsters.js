@@ -1,8 +1,12 @@
 // Własne potwory (szybkie dodawanie, import/eksport, lista „Twoje”), kliknięcia w drużynie i starciu, przeciąganie z bestiariusza.
 const dlg=$("dlg");
 $("cCr").innerHTML=CRS.map(c=>`<option value="${c}" ${c==="1"?"selected":""}>${c} (${fmt(XP[c])} XP)</option>`).join("");
-$("cType").innerHTML=Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k==="humanoid"?"selected":""}>${v}</option>`).join("");
-$("openCustom").onclick=()=>{$("dlged").textContent=`(zasady ${S.rules})`;dlg.showModal();$("cName").focus()};
+$("cType").innerHTML=Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k==="humanoid"?"selected":""}>${localizedType(k)}</option>`).join("");
+function refreshCustomLocalization(){
+  const currentType=$("cType").value;
+  $("cType").innerHTML=Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===currentType?"selected":""}>${localizedType(k)}</option>`).join("");
+}
+$("openCustom").onclick=()=>{$("dlged").textContent=`(${t("ui.rulesShort")} ${S.rules})`;dlg.showModal();$("cName").focus()};
 $("closeDlg").onclick=()=>dlg.close();
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 document.querySelector(".dlg .tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
@@ -17,17 +21,17 @@ function upsert(list){let added=0,updated=0;
   rebuild();render();return{added,updated}}
 function flash(id,text,cls){const el=$(id);el.textContent=text;el.className="msg "+(cls||"")}
 $("cAdd").onclick=()=>{
-  const name=$("cName").value.trim();if(!name){flash("cMsg","Podaj nazwę potwora.","err");$("cName").focus();return}
+  const name=$("cName").value.trim();if(!name){flash("cMsg",t("custom.needName"),"err");$("cName").focus();return}
   const src=$("cSrc").value.trim()||"Homebrew";
-  if(SRD[S.rules].some(x=>x.name.toLowerCase()===name.toLowerCase())){flash("cMsg",`„${name}” jest już w SRD — dodaj dopisek, np. „${name} (${src})”.`,"err");return}
-  if(src==="SRD"){flash("cMsg","Źródło „SRD” jest zarezerwowane dla wbudowanej bazy — wybierz inne.","err");return}
+  if(SRD[S.rules].some(x=>x.name.toLowerCase()===name.toLowerCase())){flash("cMsg",t("custom.srdClash",{name,source:src}),"err");return}
+  if(src==="SRD"){flash("cMsg",t("custom.srdReserved"),"err");return}
   const notes=$("cNotes").value.trim();
   const r=upsert([{name,cr:$("cCr").value,type:$("cType").value,src,...(notes?{notes}:{})}]);$("cNotes").value="";
-  flash("cMsg",r.updated?`Zaktualizowano ${name}.`:`Dodano ${name}.`,"ok");$("cName").value="";$("cName").focus();
+  flash("cMsg",r.updated?t("custom.updated",{name}):t("custom.added",{name}),"ok");$("cName").value="";$("cName").focus();
 };
 $("cName").onkeydown=e=>{if(e.key==="Enter")$("cAdd").click()};
 $("bImport").onclick=()=>{
-  const txt=$("bulk").value.trim();if(!txt){flash("bMsg","Wklej listę potworów.","err");return}
+  const txt=$("bulk").value.trim();if(!txt){flash("bMsg",t("custom.paste"),"err");return}
   const out=[],errs=[];
   let rows=null;try{const j=JSON.parse(txt);if(Array.isArray(j))rows=j}catch(_){}
   if(rows){rows.forEach((r,i)=>{const cr=normCr(r.cr),type=normType(r.type);
@@ -37,21 +41,21 @@ $("bImport").onclick=()=>{
     if(!p[0]||!cr||!type)errs.push(i+1);else out.push({name:p[0],cr,type,src:(p[3]||"Homebrew").replace(/^SRD$/i,"Homebrew")})});
   const clash=out.filter(m=>SRD[S.rules].some(x=>x.name.toLowerCase()===m.name.toLowerCase()));
   for(const m of clash)m.name=`${m.name} (${m.src})`;
-  if(!out.length){flash("bMsg",`Nie rozpoznałem żadnej linii. Format: nazwa; CR; typ; źródło.`,"err");return}
+  if(!out.length){flash("bMsg",t("custom.noRecognized"),"err");return}
   const r=upsert(out);
-  flash("bMsg",`Dodano ${r.added}, zaktualizowano ${r.updated}.`+(clash.length?` ${clash.length} nazw pokrywało się z SRD, więc dopisałem źródło w nawiasie.`:"")+(errs.length?` Pominięte linie: ${errs.slice(0,8).join(", ")}${errs.length>8?"…":""} (zły CR lub typ).`:""),errs.length?"err":"ok");
+  flash("bMsg",t("custom.importSummary",{added:r.added,updated:r.updated})+(clash.length?t("custom.clash",{count:clash.length}):"")+(errs.length?t("custom.skipped",{lines:errs.slice(0,8).join(", "),more:errs.length>8?"…":""}):""),errs.length?"err":"ok");
   if(!errs.length)$("bulk").value="";
 };
 $("bExport").onclick=async()=>{
-  if(!S.custom.length){flash("bMsg","Nie masz jeszcze własnych potworów.","err");return}
+  if(!S.custom.length){flash("bMsg",t("custom.noCustom"),"err");return}
   const j=JSON.stringify(S.custom,null,1);
-  try{await navigator.clipboard.writeText(j);flash("bMsg",`Skopiowano ${S.custom.length} potworów jako JSON.`,"ok")}
-  catch(_){$("bulk").value=j;$("bulk").select();flash("bMsg","Nie mam dostępu do schowka — JSON jest w polu wyżej, skopiuj go ręcznie.","ok")}
+  try{await navigator.clipboard.writeText(j);flash("bMsg",t("custom.copied",{count:S.custom.length}),"ok")}
+  catch(_){$("bulk").value=j;$("bulk").select();flash("bMsg",t("custom.clipboardFallback"),"ok")}
 };
 function renderMine(){
   $("minecount").textContent=S.custom.length;
-  $("mine").innerHTML=S.custom.length?S.custom.map((c,i)=>`<div><span>${esc(c.name)}</span><span class="meta">CR ${c.cr} · ${TYPES[c.type]}</span><span class="src">${esc(c.src)}</span><button class="del" data-ed="${i}" aria-label="Edytuj ${esc(c.name)}" title="Edytuj">✎</button><button class="del" data-rm="${i}" aria-label="Usuń ${esc(c.name)}">×</button></div>`).join("")
-    :`<div class="msg" style="background:none">Pusto. Dodaj potwory pojedynczo albo zaimportuj listę.</div>`;
+  $("mine").innerHTML=S.custom.length?S.custom.map((c,i)=>`<div><span>${esc(c.name)}</span><span class="meta">CR ${c.cr} · ${localizedType(c.type)}</span><span class="src">${esc(c.src)}</span><button class="del" data-ed="${i}" aria-label="${t("ui.edit")} ${esc(c.name)}" title="${t("ui.edit")}">✎</button><button class="del" data-rm="${i}" aria-label="${t("ui.remove")} ${esc(c.name)}">×</button></div>`).join("")
+    :`<div class="msg" style="background:none">${t("custom.empty")}</div>`;
 }
 $("mine").onclick=e=>{const ed=e.target.closest("[data-ed]");
   if(ed){const c=S.custom[+ed.dataset.ed];const f=c.form||Object.assign(blankForm(),c.sb?sbFromSRDToForm(c.sb,c.name):{},{name:c.name,cr:c.cr,type:c.type,notes:c.notes||""});f.name=c.name;f.src=c.src;openCreator(f,c.name+"|"+c.src);return}
@@ -62,9 +66,9 @@ $("mine").onclick=e=>{const ed=e.target.closest("[data-ed]");
     if(crNum(S.crmin)>crNum(S.crmax)){if(id==="crmin")S.crmax=S.crmin;else S.crmin=S.crmax}render()};
 });
 document.addEventListener("click",e=>{
-  if(e.target.id==="adjundo"&&undo){S.mons=undo;undo=null;render();adjMsg("Przywrócono poprzednie starcie.");return}
-  if(e.target.id==="undo"&&undo){S.mons=undo;undo=null;$("randnote").textContent="Przywrócono poprzednie starcie.";render();return}
-  if(e.target.id==="clearmons"){undo=structuredClone(S.mons);S.mons=[];render();$("randnote").innerHTML=`Wyczyszczono starcie. <button class="textbtn" id="undo">Cofnij</button>`;return}
+  if(e.target.id==="adjundo"&&undo){S.mons=undo;undo=null;render();adjMsg(t("ui.restored"));return}
+  if(e.target.id==="undo"&&undo){S.mons=undo;undo=null;$("randnote").textContent=t("ui.restored");render();return}
+  if(e.target.id==="clearmons"){undo=structuredClone(S.mons);S.mons=[];render();$("randnote").innerHTML=`${t("ui.cleared")} <button class="textbtn" id="undo">${t("ui.undo")}</button>`;return}
   const lb=e.target.closest(".libitem button");
   if(lb){const it=lb.closest(".libitem");addMonster(it.dataset.n,it.dataset.c);return}
   const b=e.target.closest("[data-a]");if(!b)return;const it=b.closest(".item");if(!it)return;

@@ -16,7 +16,7 @@ function withMonster(st,x,n){const o=st.map(m=>({...m}));const e=o.find(m=>m.nam
 function adjust(dir){
   const cur=evaluate(S.mons);if(!cur.count||!cur.players)return;
   const target=Math.max(1,Math.min(4,cur.idx+dir));
-  if(target===cur.idx){adjMsg(dir>0?"To już Deadly — trudniej się nie da w tej skali.":"To już Low — łatwiej się nie da w tej skali.");return}
+  if(target===cur.idx){adjMsg(dir>0?t("adjust.hardMax"):t("adjust.easyMin"));return}
   const b=cur.b,lo=b[target],hi=b[target+1],center=(lo+hi)/2;
   const fams=new Map(S.mons.map(m=>[m.name+"|"+m.cr,familyOf(m)]));
   // companions: same creature types as the encounter, not stronger than its strongest monster
@@ -62,11 +62,11 @@ function adjust(dir){
       if(m.n>1){const one=st.map(x=>({...x}));one[i].n--;out.push(withMonster(one,v,1))}}});return out});
   }
   if(!best){adjMsg(dir<0
-    ?`Nie da się zejść do ${LABELS[target]} bez usuwania ostatniego potwora. Podmień go ręcznie na słabszego albo powiększ drużynę.`
-    :`Nie znalazłem sensownej zmiany do ${LABELS[target]}. Spróbuj dodać potwory ręcznie.`);return}
+    ?t("adjust.impossibleDown",{difficulty:t(DIFFICULTY_KEYS[target])})
+    :t("adjust.impossibleUp",{difficulty:t(DIFFICULTY_KEYS[target])}));return}
   const before=S.mons;undo=structuredClone(S.mons);
   S.mons=best.st;render();
-  adjMsg(`${dir>0?"Trudniej":"Łatwiej"} → ${LABELS[target]}: ${diffText(before,S.mons)}.`,true);
+  adjMsg(`${dir>0?t("adjust.harder"):t("adjust.easier")} ${t("adjust.to")} ${t(DIFFICULTY_KEYS[target])}: ${diffText(before,S.mons)}.`,true);
 }
 function diffText(a,b){
   const cnt=st=>{const o=new Map();for(const m of st)o.set(m.name,(o.get(m.name)||0)+m.n);return o};

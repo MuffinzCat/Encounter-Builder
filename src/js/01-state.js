@@ -15,7 +15,7 @@ function xpOf(m){return m.lair&&lairXp(m)?lairXp(m):XP[m.cr]}
 rebuild();
 
 const $=id=>document.getElementById(id);
-const fmt=n=>n.toLocaleString("pl-PL");
+const fmt=n=>n.toLocaleString(currentLanguage==="pl"?"pl-PL":"en-US");
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const stepper=(val,dec,inc,label)=>`<span class="step" aria-label="${label}"><button data-a="${dec}" aria-label="Mniej">−</button><output>${val}</output><button data-a="${inc}" aria-label="Więcej">+</button></span>`;
+const stepper=(val,dec,inc,label)=>`<span class="step" aria-label="${label}"><button data-a="${dec}" aria-label="${t("ui.less")}">−</button><output>${val}</output><button data-a="${inc}" aria-label="${t("ui.more")}">+</button></span>`;
 const plural=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?b:c;

@@ -11,8 +11,13 @@ $("addgroup").onclick=()=>{const last=S.party[S.party.length-1];const used=S.par
   S.party.push({n:1,lvl:last?.lvl||1,cls:MIX_ORDER.find(c=>!used.includes(c))||"fighter"});render()};
 $("party").addEventListener("change",e=>{const sel=e.target.closest("[data-cls]");if(sel){S.party[+sel.dataset.cls].cls=sel.value;render()}});
 $("q").oninput=renderLib;
-$("ftype").innerHTML=`<option value="">Wszystkie typy</option>`+Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+$("ftype").innerHTML=`<option value="">${t("ui.allTypes")}</option>`+Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${localizedType(k)}</option>`).join("");
 $("ftype").onchange=e=>{S.ftype=e.target.value;render()};
 $("fsrc").onchange=e=>{S.fsrc=e.target.value;render()};
-$("theme").innerHTML=THEMES.map(t=>`<option value="${t.id}">${t.name}</option>`).join("");
+$("theme").innerHTML=THEMES.map(th=>`<option value="${th.id}">${t("theme."+th.id)}</option>`).join("");
 $("theme").onchange=e=>{S.theme=e.target.value;render()};
+document.querySelectorAll(".lang-btn").forEach(b=>b.onclick=()=>setLanguage(b.dataset.lang));
+function refreshLocalization(){
+  $("ftype").innerHTML=`<option value="">${t("ui.allTypes")}</option>`+Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===S.ftype?"selected":""}>${localizedType(k)}</option>`).join("");
+  $("theme").innerHTML=THEMES.map(th=>`<option value="${th.id}" ${th.id===S.theme?"selected":""}>${t("theme."+th.id)}</option>`).join("");
+}

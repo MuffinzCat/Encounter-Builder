@@ -6,6 +6,7 @@ const T14=[null,[25,50,75,100],[50,100,150,200],[75,150,225,400],[125,250,375,50
 const T24=[null,[50,75,100],[100,150,200],[150,225,400],[250,375,500],[500,750,1100],[600,1000,1400],[750,1300,1700],[1000,1700,2100],[1300,2000,2600],[1600,2300,3100],[1900,2900,4100],[2200,3700,4700],[2600,4200,5400],[2900,4900,6200],[3300,5400,7800],[3800,6100,9800],[4500,7200,11700],[5000,8700,14200],[5500,10700,17200],[6400,13200,22000]];
 const SRD_NAME={"2014":"SRD 5.1","2024":"SRD 5.2"};
 const TYPES={aberration:"Aberration",beast:"Beast",celestial:"Celestial",construct:"Construct",dragon:"Dragon",elemental:"Elemental",fey:"Fey",fiend:"Fiend",giant:"Giant",humanoid:"Humanoid",monstrosity:"Monstrosity",ooze:"Ooze",plant:"Plant",undead:"Undead"};
+const localizedType=k=>t("type."+k)||TYPES[k]||k;
 const TYPE_ALIASES={aberracja:"aberration",bestia:"beast",zwierzę:"beast",niebianin:"celestial",konstrukt:"construct",smok:"dragon","żywiołak":"elemental",zywiolak:"elemental",czart:"fiend",demon:"fiend",diabeł:"fiend",olbrzym:"giant",potworność:"monstrosity",potwornosc:"monstrosity",szlam:"ooze","roślina":"plant",roslina:"plant","nieumarły":"undead",nieumarly:"undead",fairy:"fey"};
 const THEMES=[
   {id:"any",name:"Dowolny motyw"},
@@ -29,3 +30,4 @@ let M=[];
 const LABELS=["Trywialne","Low","Moderate","High","Deadly"];
 const COLORS=["var(--d0)","var(--d1)","var(--d2)","var(--d3)","var(--d4)"];
 const HINTS=["Drużyna prawie tego nie zauważy.","Rozgrzewka. Może kosztować trochę HP.","Realne zagrożenie, ale bez większego ryzyka śmierci.","Trudne starcie. Ktoś może paść, zasoby pójdą w ruch.","Poważne ryzyko śmierci postaci. Zła passa rzutów i robi się TPK."];
+const DIFFICULTY_KEYS=["ui.difficulty.trivial","ui.difficulty.low","ui.difficulty.moderate","ui.difficulty.high","ui.difficulty.deadly"];
