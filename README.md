@@ -4,9 +4,9 @@ A combat encounter planner for Dungeons & Dragons 5e. It rates how dangerous a f
 
 It supports both rule sets side by side: the 2014 *Dungeon Master's Guide* (XP thresholds with group multipliers) and the 2024 revision (XP budgets), each with its own SRD bestiary.
 
-**[Open the live app](https://Snopeczek.github.io/encounter-builder/)** — no install, runs entirely in the browser.
+**[Open the live app](https://<scrubbed-url-domain>/Encounter-Builder/)** — no install, runs entirely in the browser.
 
-> The interface is currently in Polish. Monster names and statblocks are in English, as in the SRD.
+> This fork is preparing a complete English localisation. Until that work is merged, the application interface remains Polish while monster names and statblocks remain English, as in the SRD.
 
 ![Encounter Builder: bestiary, difficulty meter, fight simulation and a rolled encounter](docs/screenshots/main-light.png)
 
@@ -28,9 +28,9 @@ It supports both rule sets side by side: the 2014 *Dungeon Master's Guide* (XP t
 
 Plain HTML, CSS and JavaScript — no framework, no bundler, no server. The source is split into small numbered modules in `src/js/`, and a short Python script inlines everything into one self-contained HTML file that can be opened straight from disk or hosted as a static page.
 
-The monster data is generated from the [5e-bits/5e-database](https://github.com/5e-bits/5e-database) project by `tools/fetch_srd.py`, which normalises both SRD editions into a compact statblock format and derives a combat profile for each monster used by the simulation.
+The monster data is generated from the [5e-bits/5e-database](https://<scrubbed-url-domain>/5e-bits/5e-database) project by `tools/fetch_srd.py`, which normalises both SRD editions into a compact statblock format and derives a combat profile for each monster used by the simulation.
 
-A detailed walkthrough of the modules and data structures (in Polish) is in [docs/DEVELOPMENT.pl.md](docs/DEVELOPMENT.pl.md).
+A detailed walkthrough of the modules and data structures (in Polish) is in [docs/DEVELOPMENT.pl.md](docs/DEVELOPMENT.pl.md). An English developer guide is planned as part of the localisation work in issue #2.
 
 ```
 src/
@@ -46,7 +46,7 @@ windows/              launcher and shortcut scripts for the Windows package
 
 ## Running it
 
-**Online:** use the live link above.
+**Online:** use the live link above after GitHub Pages has been enabled for this fork.
 
 **Locally from source:** open `src/index.html` in a browser. After editing a file, refresh the page.
 
@@ -58,9 +58,21 @@ python tools/build.py              # -> dist/encounter-builder.html
 python tools/build.py --package    # also dist/Encounter-Builder.zip for Windows
 ```
 
-The Windows package opens the app in its own window (Edge or Chrome app mode) and can create desktop and Start menu shortcuts. A ready-made zip is attached to each [release](../../releases).
+The Windows package opens the app in its own window (Edge or Chrome app mode) and can create desktop and Start menu shortcuts. Ready-made packages may be attached to repository releases.
 
 **Refreshing the SRD data:** `python tools/fetch_srd.py`, then build again.
+
+## GitHub Pages deployment
+
+The repository workflow builds the same self-contained HTML file on every pull request. Pull-request runs attach the prepared `_site` directory as a downloadable workflow artifact for manual testing, but do not deploy it.
+
+Pushes to `main` and manually dispatched runs build, validate and deploy the app to GitHub Pages. To enable deployment for a new fork:
+
+1. Open **Settings → Pages** in the GitHub repository.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Merge a validated change into `main`, or manually run **Build and deploy GitHub Pages** from the Actions tab.
+
+The deployment job uses the protected `github-pages` environment and reports the resulting site URL in the workflow summary.
 
 ## Licence
 
